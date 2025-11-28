@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiTienda - Con Dirección de Envío</title>
+<style>
+/* Estilos anteriores mantenidos y agregando nuevos para dirección */
+
+.address-form {
+max-width: 600px;
+margin: 0 auto;
+background-color: white;
+padding: 30px;
+border-radius: 8px;
+box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.form-row {
+display: flex;
+gap: 15px;
+margin-bottom: 15px;
+}
+
+.form-group {
+flex: 1;
+margin-bottom: 0;
+}
+
+.address-options {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+gap: 15px;
+margin-bottom: 20px;
+}
+
+.address-card {
+background: white;
+border: 2px solid #e0e0e0;
+border-radius: 8px;
+padding: 15px;
+cursor: pointer;
+transition: all 0.3s ease;
+position: relative;
+}
+
+.address-card:hover {
+border-color: #3498db;
+transform: translateY(-2px);
+}
+
+.address-card.selected {
+border-color: #2ecc71;
+background-color: #f8fff9;
+}
+
+.address-card h4 {
+margin-bottom: 8px;
+color: #2c3e50;
+}
+
+.address-card p {
+margin: 2px 0;
+color: #666;
+font-size: 14px;
+}
+
+.address-type {
+position: absolute;
+top: 10px;
+right: 10px;
+background: #3498db;
+color: white;
+padding: 2px 8px;
+border-radius: 12px;
+font-size: 12px;
+}
+
+.address-type.home { background: #e74c3c; }
+.address-type.work { background: #f39c12; }
+.address-type.other { background: #9b59b6; }
+
+.add-new-address {
+text-align: center;
+padding: 20px;
+border: 2px dashed #bdc3c7;
+border-radius: 8px;
+cursor: pointer;
+transition: all 0.3s ease;
+}
+
+.add-new-address:hover {
+border-color: #3498db;
+background-color: #f8f9fa;
+}
+
+.add-new-address .icon {
+font-size: 24px;
+margin-bottom: 8px;
+color: #7f8c8d;
+}
+
+.shipping-methods {
+margin: 20px 0;
+}
+
+.shipping-method {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 15px;
+border: 2px solid #e0e0e0;
+border-radius: 8px;
+margin-bottom: 10px;
+cursor: pointer;
+transition: all 0.3s ease;
+}
+
+.shipping-method:hover {
+border-color: #3498db;
+}
+
+.shipping-method.selected {
+border-color: #2ecc71;
+background-color: #f8fff9;
+}
+
+.method-info {
+flex: 1;
+}
+
+.method-name {
+font-weight: bold;
+color: #2c3e50;
+}
+
+.method-duration {
+color: #7f8c8d;
+font-size: 14px;
+}
+
+.method-price {
+font-weight: bold;
+color: #e74c3c;
+}
+
+.checkout-steps {
+display: flex;
+justify-content: center;
+margin-bottom: 30px;
+position: relative;
+}
+
+.checkout-steps::before {
+content: '';
+position: absolute;
+top: 15px;
+left: 50px;
+right: 50px;
+height: 2px;
+background: #bdc3c7;
+z-index: 1;
+}
+
+.step {
+display: flex;
+flex-direction: column;
+align-items: center;
+position: relative;
+z-index: 2;
+padding: 0 20px;
+}
+
+.step-number {
+width: 30px;
+height: 30px;
+border-radius: 50%;
+background: #bdc3c7;
+color: white;
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: bold;
+margin-bottom: 8px;
+transition: all 0.3s ease;
+}
+
+.step.active .step-number {
+background: #3498db;
+transform: scale(1.1);
+}
+
+.step.completed .step-number {
+background: #2ecc71;
+}
+
+.step-label {
+font-size: 12px;
+color: #7f8c8d;
+text-align: center;
+}
+
+.step.active .step-label {
+color: #3498db;
+font-weight: bold;
+}
+
+.navigation-buttons {
+display: flex;
+justify-content: space-between;
+margin-top: 30px;
+}
+
+.btn-outline {
+background: white;
+color: #3498db;
+border: 2px solid #3498db;
+}
+
+.btn-outline:hover {
+background: #3498db;
+color: white;
+}
+
+/* Mantener todos los estilos anteriores... */
+</style>
+</head>
+<body>
+<!-- Header (mantener igual) -->
+<header>
+<div class="container">
+<div class="header-content">
+<div class="logo">MiTienda</div>
+<nav>
+<ul>
+<li><a href="#" class="nav-link" data-page="catalog">Catálogo</a></li>
+<li><a href="#" class="nav-link" data-page="cart">Carrito</a></li>
+<li><a href="#" class="nav-link" data-page="login">Iniciar Sesión</a></li>
+</ul>
+</nav>
+<div class="cart-icon" id="cart-icon">
+🛒 <span class="cart-count">0</span>
+</div>
+</div>
+</div>
+</header>
+
+<!-- Páginas -->
+<div class="container">
+<!-- Páginas existentes (login, catalog, product, cart) -->
+
+<!-- NUEVA PÁGINA: Dirección de Envío -->
+<div id="shipping-page" class="page">
+<h1>Dirección de Envío</h1>
+
+<!-- Pasos del checkout -->
+<div class="checkout-steps">
+<div class="step completed">
+<div class="step-number">1</div>
+<div class="step-label">Carrito</div>
+</div>
+<div class="step active">
+<div class="step-number">2</div>
+<div class="step-label">Envío</div>
+</div>
+<div class="step">
+<div class="step-number">3</div>
+<div class="step-label">Pago</div>
+</div>
+<div class="step">
+<div class="step-number">4</div>
+<div class="step-label">Confirmación</div>
+</div>
+</div>
+
+<div class="address-options" id="address-options">
+<!-- Las direcciones se cargarán aquí con JavaScript -->
+</div>
+
+<div class="shipping-methods" id="shipping-methods">
+<h3>Método de Envío</h3>
+<!-- Los métodos de envío se cargarán aquí -->
+</div>
+
+<div class="navigation-buttons">
+<button class="btn btn-outline" id="back-to-cart">← Volver al Carrito</button>
+<button class="btn" id="continue-to-payment">Continuar al Pago →</button>
+</div>
+</div>
+
+<!-- Página de Pago (modificada) -->
+<div id="payment-page" class="page">
+<h1>Pago</h1>
+
+<!-- Pasos del checkout -->
+<div class="checkout-steps">
+<div class="step completed">
+<div class="step-number">1</div>
+<div class="step-label">Carrito</div>
+</div>
+<div class="step completed">
+<div class="step-number">2</div>
+<div class="step-label">Envío</div>
+</div>
+<div class="step active">
+<div class="step-number">3</div>
+<div class="step-label">Pago</div>
+</div>
+<div class="step">
+<div class="step-number">4</div>
+<div class="step-label">Confirmación</div>
+</div>
+</div>
+
+<div class="payment-form">
+<div class="form-group">
+<label for="card-number">Número de Tarjeta</label>
+<input type="text" id="card-number" placeholder="1234 5678 9012 3456">
+</div>
+<div class="form-group">
+<label for="card-name">Nombre en la Tarjeta</label>
+<input type="text" id="card-name" placeholder="Juan Pérez">
+</div>
+<div class="form-row">
+<div class="form-group">
+<label for="expiry-date">Fecha de Expiración</label>
+<input type="text" id="expiry-date" placeholder="MM/AA">
+</div>
+<div class="form-group">
+<label for="cvv">CVV</label>
+<input type="text" id="cvv" placeholder="123">
+</div>
+</div>
+
+<div class="shipping-summary" id="shipping-summary" style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0;">
+<h4>Resumen de Envío</h4>
+<!-- El resumen se cargará aquí -->
+</div>
+
+<div class="navigation-buttons">
+<button class="btn btn-outline" id="back-to-shipping">← Volver a Envío</button>
+<button class="btn" id="pay-btn">Pagar Ahora</button>
+</div>
+</div>
+</div>
+
+<!-- NUEVA PÁGINA: Confirmación -->
+<div id="confirmation-page" class="page">
+<h1>¡Pedido Confirmado!</h1>
+
+<div style="text-align: center; padding: 40px 0;">
+<div style="font-size: 48px; color: #2ecc71; margin-bottom: 20px;">✅</div>
+<h2 style="color: #2c3e50; margin-bottom: 15px;">¡Gracias por tu compra!</h2>
+<p style="color: #7f8c8d; margin-bottom: 30px; font-size: 16px;">
+Tu pedido ha sido procesado exitosamente. Recibirás un correo de confirmación shortly.
+</p>
+
+<div id="order-summary" style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); max-width: 400px; margin: 0 auto;">
+<!-- El resumen del pedido se cargará aquí -->
+</div>
+
+<div style="margin-top: 30px;">
+<button class="btn" id="continue-shopping">Continuar Comprando</button>
+</div>
+</div>
+</div>
+
+<!-- Páginas existentes... -->
+</div>
+
+<script>
+// Datos de direcciones de ejemplo
+const userAddresses = [
+{
+id: 1,
+type: 'home',
+name: 'Casa',
+fullName: 'Juan Pérez',
+street: 'Av. Principal 123',
+city: 'Santiago',
+state: 'Región Metropolitana',
+zipCode: '7500001',
+phone: '+56 9 1234 5678',
+isDefault: true
+},
+{
+id: 2,
+type: 'work',
+name: 'Oficina',
+fullName: 'Juan Pérez',
+street: 'Calle Trabajo 456, Oficina 201',
+city: 'Santiago',
+state: 'Región Metropolitana',
+zipCode: '7500002',
+phone: '+56 9 8765 4321',
+isDefault: false
+}
+];
+
+// Métodos de envío
+const shippingMethods = [
+{
+id: 1,
+name: 'Envío Estándar',
+duration: '3-5 días hábiles',
+price: 2990
+},
+{
+id: 2,
+name: 'Envío Express',
+duration: '1-2 días hábiles',
+price: 5990
+},
+{
+id: 3,
+name: 'Envío Same Day',
+duration: 'Entrega el mismo día',
+price: 8990
+}
+];
+
+// Estado de la aplicación
+let selectedAddress = userAddresses[0];
+let selectedShippingMethod = shippingMethods[0];
+let orderDetails = null;
+
+// Nuevos elementos del DOM
+const shippingPage = document.getElementById('shipping-page');
+const paymentPage = document.getElementById('payment-page');
+const confirmationPage = document.getElementById('confirmation-page');
+const addressOptions = document.getElementById('address-options');
+const shippingMethodsContainer = document.getElementById('shipping-methods');
+const shippingSummary = document.getElementById('shipping-summary');
+const orderSummary = document.getElementById('order-summary');
+
+// Botones de navegación
+const backToCartBtn = document.getElementById('back-to-cart');
+const continueToPaymentBtn = document.getElementById('continue-to-payment');
+const backToShippingBtn = document.getElementById('back-to-shipping');
+const continueShoppingBtn = document.getElementById('continue-shopping');
+
+// Actualizar la función init para incluir los nuevos event listeners
+function init() {
+renderProducts();
+updateCartCount();
+setupEventListeners();
+animateProductCards();
+renderAddressOptions();
+renderShippingMethods();
+}
+
+// Agregar nuevos event listeners
+function setupEventListeners() {
+// Listeners existentes...
+
+// Nuevos listeners para navegación
+backToCartBtn.addEventListener('click', () => showPage('cart'));
+continueToPaymentBtn.addEventListener('click', () => {
+if (validateShippingInfo()) {
+showPage('payment');
+renderShippingSummary();
+}
+});
+backToShippingBtn.addEventListener('click', () => showPage('shipping'));
+continueShoppingBtn.addEventListener('click', () => {
+cart = [];
+updateCartCount();
+showPage('catalog');
+});
+
+// Modificar el listener del botón de pago
+payBtn.addEventListener('click', processPayment);
+}
+
+// Renderizar opciones de dirección
+function renderAddressOptions() {
+addressOptions.innerHTML = '';
+
+userAddresses.forEach(address => {
+const addressCard = document.createElement('div');
+addressCard.className = `address-card ${address.id === selectedAddress.id ? 'selected' : ''}`;
+addressCard.innerHTML = `
+<div class="address-type ${address.type}">${address.type === 'home' ? '🏠 Casa' : address.type === 'work' ? '💼 Oficina' : '📍 Otro'}</div>
+<h4>${address.name} ${address.isDefault ? '(Principal)' : ''}</h4>
+<p><strong>${address.fullName}</strong></p>
+<p>${address.street}</p>
+<p>${address.city}, ${address.state} ${address.zipCode}</p>
+<p>📞 ${address.phone}</p>
+`;
+
+addressCard.addEventListener('click', () => {
+selectedAddress = address;
+renderAddressOptions();
+});
+
+addressOptions.appendChild(addressCard);
+});
+
+// Agregar opción para nueva dirección
+const newAddressCard = document.createElement('div');
+newAddressCard.className = 'add-new-address';
+newAddressCard.innerHTML = `
+<div class="icon">+</div>
+<div>Agregar nueva dirección</div>
+`;
+newAddressCard.addEventListener('click', () => {
+showNotification('Funcionalidad de agregar dirección en desarrollo');
+});
+
+addressOptions.appendChild(newAddressCard);
+}
+
+// Renderizar métodos de envío
+function renderShippingMethods() {
+shippingMethodsContainer.innerHTML = '';
+
+shippingMethods.forEach(method => {
+const methodElement = document.createElement('div');
+methodElement.className = `shipping-method ${method.id === selectedShippingMethod.id ? 'selected' : ''}`;
+methodElement.innerHTML = `
+<div class="method-info">
+<div class="method-name">${method.name}</div>
+<div class="method-duration">${method.duration}</div>
+</div>
+<div class="method-price">$${method.price.toLocaleString()}</div>
+`;
+
+methodElement.addEventListener('click', () => {
+selectedShippingMethod = method;
+renderShippingMethods();
+});
+
+shippingMethodsContainer.appendChild(methodElement);
+});
+}
+
+// Renderizar resumen de envío en la página de pago
+function renderShippingSummary() {
+shippingSummary.innerHTML = `
+<h4>Resumen de Envío</h4>
+<p><strong>Dirección:</strong> ${selectedAddress.street}, ${selectedAddress.city}</p>
+<p><strong>Método:</strong> ${selectedShippingMethod.name} - $${selectedShippingMethod.price.toLocaleString()}</p>
+<p><strong>Tiempo estimado:</strong> ${selectedShippingMethod.duration}</p>
+`;
+}
+
+// Validar información de envío
+function validateShippingInfo() {
+if (!selectedAddress) {
+showNotification('Por favor selecciona una dirección de envío');
+return false;
+}
+if (!selectedShippingMethod) {
+showNotification('Por favor selecciona un método de envío');
+return false;
+}
+return true;
+}
+
+// Procesar pago (modificado)
+function processPayment() {
+payBtn.innerHTML = '<div class="loading"></div> Procesando pago...';
+
+setTimeout(() => {
+// Crear detalles del pedido
+orderDetails = {
+orderId: 'ORD-' + Date.now(),
+address: selectedAddress,
+shipping: selectedShippingMethod,
+items: [...cart],
+total: calculateTotal() + selectedShippingMethod.price,
+date: new Date().toLocaleDateString('es-CL')
+};
+
+showOrderConfirmation();
+payBtn.innerHTML = 'Pagar Ahora';
+}, 2000);
+}
+
+// Calcular total incluyendo envío
+function calculateTotal() {
+return cart.reduce((total, item) => total + (item.product.price * item.quantity), 0);
+}
+
+// Mostrar confirmación del pedido
+function showOrderConfirmation() {
+const itemsTotal = calculateTotal();
+const shippingTotal = selectedShippingMethod.price;
+const finalTotal = itemsTotal + shippingTotal;
+
+orderSummary.innerHTML = `
+<h4>Resumen del Pedido</h4>
+<p><strong>Orden #:</strong> ${orderDetails.orderId}</p>
+<p><strong>Fecha:</strong> ${orderDetails.date}</p>
+<hr style="margin: 10px 0;">
+<p><strong>Productos:</strong> $${itemsTotal.toLocaleString()}</p>
+<p><strong>Envío:</strong> $${shippingTotal.toLocaleString()}</p>
+<p><strong>Total:</strong> $${finalTotal.toLocaleString()}</p>
+<hr style="margin: 10px 0;">
+<p><strong>Envío a:</strong> ${selectedAddress.street}, ${selectedAddress.city}</p>
+<p><strong>Método:</strong> ${selectedShippingMethod.name}</p>
+`;
+
+showPage('confirmation');
+}
+
+// Modificar la función showPage para actualizar los pasos
+function showPage(pageName) {
+pages.forEach(page => {
+page.classList.remove('active');
+});
+
+document.getElementById(`${pageName}-page`).classList.add('active');
+currentPage = pageName;
+
+// Actualizar contenido específico de la página
+if (pageName === 'cart') {
+renderCart();
+} else if (pageName === 'catalog') {
+animateProductCards();
+} else if (pageName === 'shipping') {
+renderAddressOptions();
+renderShippingMethods();
+}
+}
+</script>
+</body>
+</html>
